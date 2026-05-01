@@ -1,0 +1,4 @@
+Context windows: To add a feature or improve the context window, please note that Claude currently supports up to 200K tokens. Feature requests are logged for future updates.
+Prompt engineering: To write a good prompt for Claude, be clear and specific about your instructions. Provide context and examples where possible.
+API usage: If you have questions about the API, you can find the documentation on our website.
+Assistant behavior: Claude is designed to be helpful, harmless, and honest.

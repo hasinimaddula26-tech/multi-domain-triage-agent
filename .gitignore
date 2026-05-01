@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+support_tickets/output.csv
+logs/
+.venv/
+env/
+.env
+.vscode/
+.idea/
+*.log

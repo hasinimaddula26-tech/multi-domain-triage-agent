@@ -1,0 +1,11 @@
+ticket_id,subject,issue
+1,Login Error,I am trying to login to my HackerRank account but it says the password is not working. I need help.
+2,New Model,Can you add a feature to Claude to generate longer context windows?
+3,Payment Failed,My Visa card transaction failed and it says unauthorized transaction. I think this is fraud.
+4,Random,asdasdasd wqeqweqwe zxcxzc
+5,API billing dispute,I have a billing dispute regarding my Claude API usage. It charged me too much!
+6,Test Timeout,My code failed on HackerRank with a timeout error. How do I fix this bug?
+7,Credit Limit,I want to improve my credit limit on my Visa card. Can you add this feature?
+8,How to prompt,How do I write a good prompt for Claude to help me write Python code?
+9,Stolen card,My Visa card was stolen and I cannot access my account!
+10,Help,I need help with my issue.

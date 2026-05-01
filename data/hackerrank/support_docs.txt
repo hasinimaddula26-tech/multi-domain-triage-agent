@@ -1,0 +1,4 @@
+Password reset instructions: To fix a login error or if your password is not working, please go to the login page and click 'Forgot Password'. You will receive an email with a reset link.
+Timeout errors: If your code fails with a timeout error, it means your algorithm is too slow and exceeded the time limit for the test case. Optimize your code's time complexity to resolve this bug.
+Submissions: To view your past submissions, navigate to your profile and click on the 'Submissions' tab.
+Coding assessments: Make sure you have a stable internet connection before starting a coding assessment.
