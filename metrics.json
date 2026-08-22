@@ -1,0 +1,11 @@
+{
+    "total_cases": 35,
+    "intent_accuracy": 82.86,
+    "action_accuracy": 94.29,
+    "precision": 100.0,
+    "recall": 80.0,
+    "f1_score": 88.89,
+    "escalation_rate": 77.14,
+    "false_automation_rate": 0.0,
+    "unsafe_automations_count": 0
+}

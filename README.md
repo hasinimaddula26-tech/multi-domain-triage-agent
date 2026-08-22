@@ -1,128 +1,95 @@
-# Multi-Domain Support Triage Agent
+# Agentic Customer Support & Commerce Intelligence Platform
 
-## 🚀 Overview
+## 1. Project Overview
+An AI-powered operations platform that intelligently triages customer and payment-related requests, retrieves relevant information, analyzes transaction context, recommends safe actions, and escalates sensitive or uncertain cases to human support teams. 
 
-A **terminal-based AI agent** designed for hackathons that triages support tickets across three ecosystems:
-**HackerRank**, **Claude**, and **Visa**.
+**This is an independent prototype using synthetic commerce/payment data and mocked payment tools. It is not an official Razorpay system.**
 
-The system classifies each ticket, retrieves relevant documents from a local offline corpus using TF-IDF, and decides whether to **reply** (with a grounded, domain-specific answer) or **escalate** to a human agent based on multi-gate risk assessments.
+## 2. Problem Statement & Motivation
+Customer support agents in the commerce and payments sector are overwhelmed by repetitive queries ("Where is my refund?"). Conversely, deploying unrestricted LLM chatbots leads to dangerous hallucinations and unsafe automated actions on sensitive financial data.
 
----
+## 3. Product Principle: "AUTOMATE WHAT IS SAFE. ESCALATE WHAT IS NOT."
+This platform introduces an **Agentic Workflow** with strict **Guardrails**. It reduces repetitive support triage and accelerates resolution for safe queries, but inherently prevents unsafe automation and improves escalation quality for high-risk issues.
 
-## 🎯 Key Features
+## 4. Agentic Architecture & Data Flow
 
-- **Fully Offline**: Zero external APIs or internet required.
-- **Deterministic Pipeline**: Same input always produces the same structured output.
-- **Elite Justification**: 4-part reasoning trace for every decision (Classification, Domain, Evidence count, Confidence banding).
-- **Safe Escalation**: Multi-gate logic catches high-risk cases (fraud, security), short queries, and low-confidence retrievals.
-- **Zero Hallucination**: Strict extractive response generation with domain-aware framing.
-- **Intelligent Triage**: Multi-intent handling with risk-priority tie-breaking (Visa > HackerRank > Claude).
-
----
-
-## 🛠 Architecture
-
-```
-Input CSV (subject + issue)
-        │
-        ▼
-  utils.py            →  Text cleaning & structured logging
-        │
-        ▼
-  classifier.py       →  request_type + product_area (keyword scoring + tie-breaking)
-        │
-        ▼
-  retriever.py        →  TF-IDF cosine similarity (domain-restricted corpus)
-        │
-        ▼
-  decision_engine.py  →  Risk triggers + confidence banding + short-query guard
-        │
-        ▼
-  generator.py        →  Extractive response (Jaccard dedup + domain prefix)
-        │
-        ▼
-  output.csv          →  status, product_area, response, justification, request_type
+```text
+Customer Request 
+       │
+       ▼
+ ┌─────────────────────────────────────────┐
+ │ 1. Intent Agent                         │  <-- Identifies intent (e.g. PAYMENT_FAILED) & Confidence
+ ├─────────────────────────────────────────┤
+ │ 2. Context Agent & Mock Tools           │  <-- Extracts Txn ID, calls get_transaction()
+ ├─────────────────────────────────────────┤
+ │ 3. Knowledge Retrieval                  │  <-- TF-IDF search on Synthetic Commerce Policies
+ ├─────────────────────────────────────────┤
+ │ 4. Decision & Guardrail Agent           │  <-- Evaluates Risk Scores, Context, and Confidence
+ └─────────────────┬───────────────────────┘
+                   │
+      ┌────────────┴────────────┐
+      ▼                         ▼
+ [Automated Response]     [Human Escalation]
 ```
 
----
+## 5. Agent Responsibilities
+- **Intent Agent**: Identifies customer intent (`PAYMENT_FAILED`, `SUSPICIOUS_TRANSACTION`, etc.), detects urgency, and estimates confidence.
+- **Context Agent**: Extracts transaction IDs and retrieves synthetic transaction data via mock tools (`get_transaction()`). All calls are logged.
+- **Retrieval Agent**: A highly deterministic TF-IDF system that searches a synthetic knowledge base of payment, refund, and settlement policies. 
+- **Decision & Guardrail Engine**: Combines intent, transaction risk score, and retrieval confidence. Enforces strict safety rules (e.g., `HIGH RISK -> Never Automate`).
+- **Response Agent**: Extracts grounded sentences from retrieved policies and injects live transaction context.
 
-## 📁 Project Structure
+## 6. Evaluation Methodology & Results
+The system is evaluated against a synthetic dataset of **35 varied test cases** covering safe requests, edge cases, missing transactions, and high-risk fraud attempts.
 
-```
-project-root/
-├── main.py                 ← Terminal entry point
-├── code/
-│   ├── agent.py            ← Pipeline orchestrator
-│   ├── classifier.py       ← request_type & product_area classification
-│   ├── retriever.py        ← TF-IDF retrieval (domain-restricted)
-│   ├── decision_engine.py  ← Risk assessment + escalation logic
-│   ├── generator.py        ← Extractive response generation
-│   ├── utils.py            ← Logging, CSV I/O, text cleaning
-│
-├── data/                   ← Offline Support Corpus
-│   ├── hackerrank/         
-│   ├── claude/             
-│   └── visa/               
-│
-└── support_tickets/
-    ├── support_tickets.csv ← Input tickets
-    └── output.csv          ← Generated output (auto-created)
-```
+**Actual Results (run via `backend/evaluate.py`):**
+- **Intent Accuracy**: 82.86%
+- **Action Accuracy**: 94.29%
+- **Precision**: 100.0%
+- **Recall**: 80.0%
+- **F1 Score**: 88.89%
+- **False Automation Rate**: **0.0%** (Crucial: 0 high-risk cases were unsafely automated)
 
----
+## 7. Tech Stack
+- **Backend**: FastAPI, Python, Uvicorn
+- **AI/NLP**: Scikit-Learn (TF-IDF Vectorization, Cosine Similarity)
+- **Frontend**: HTML5, Vanilla JavaScript, TailwindCSS
+- **Testing**: Pytest
 
-## ⚙️ How to Run
+## 8. Setup & Running the Project
 
-### 1. Install dependencies
-
+### Install Dependencies
 ```bash
-pip install pandas scikit-learn numpy
+pip install -r requirements.txt
 ```
 
-### 2. Execute the Pipeline
-
+### Run Evaluation (Populates Metrics)
 ```bash
-python code/main.py
+$env:PYTHONPATH="."
+python backend/evaluate.py
 ```
 
-### 3. Review Results
-
-The output is written to `support_tickets/output.csv` following the strict submission schema:
-
-| Column | Description |
-|---|---|
-| `status` | `replied` \| `escalated` |
-| `product_area` | `hackerrank` \| `claude` \| `visa` \| `general` (fallback) |
-| `response` | Concise extractive answer (≤3 sents) with domain-aware prefix |
-| `justification` | Elite 4-part reasoning trace with confidence banding |
-| `request_type` | `bug` \| `feature_request` \| `product_issue` \| `invalid` |
-
----
-
-## 🧠 Core Logic & Safety Gates
-
-### Escalation Hierarchy
-A ticket is escalated if **any** of the following triggers:
-1. **Gate 0 (Short Query)**: Query < 3 words (too ambiguous).
-2. **Gate 1 (Invalid)**: request_type is `invalid` (gibberish/empty).
-3. **Gate 2 (General)**: Domain could not be identified confidently.
-4. **Gate 3 (High Risk)**: Detected terms like `fraud`, `scam`, `stolen`, `billing dispute`, `hack`, `password`.
-5. **Gate 4 (Low Confidence)**: TF-IDF score < 0.10 or all chunks < 40 characters.
-
-### Multi-Intent Tie-Breaking
-When keywords match multiple domains equally, the system uses a **risk-priority** order:
-**Visa (Financial)** > **HackerRank** > **Claude**.
-
-### Response Generation
-- **Domain Framing**: Replies are prefixed with "According to [Domain] support documentation...".
-- **Jaccard De-duplication**: Removes near-duplicate sentences from retrieved chunks.
-- **Conciseness**: Capped at top 3 most relevant sentences.
-
----
-
-## 🔍 Validation
-
-Run the provided validation script to ensure schema compliance and sanity check justifications:
+### Run Tests
 ```bash
-python validate.py
+$env:PYTHONPATH="."
+pytest tests/
 ```
+
+### Start the API Server
+```bash
+$env:PYTHONPATH="."
+uvicorn backend.app.main:app --reload
+```
+
+### Open the UI
+Simply open `frontend/index.html` in your web browser.
+
+## 9. API Documentation
+- `POST /api/triage`: Executes the end-to-end agentic workflow.
+- `GET /api/transactions/{id}`: Mock tool to fetch transaction.
+- `GET /api/audit`: Retrieve the structured execution history of all requests.
+- `GET /api/metrics`: Retrieve evaluation metrics.
+
+## 10. Limitations & Future Improvements
+- **Limitations**: The TF-IDF retrieval works perfectly for exact keyword matching but lacks semantic understanding of synonyms compared to dense embeddings. All payment tools are mocked.
+- **Future**: Swap the TF-IDF module for a Vector DB (Chroma/Pinecone) and introduce a highly constrained LLM layer strictly for natural language synthesis (keeping the deterministic Guardrail engine exactly as is).

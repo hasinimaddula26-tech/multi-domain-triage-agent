@@ -1,0 +1,16 @@
+PAYMENT AND REFUND POLICIES
+
+1. Payment Failure
+If a payment fails but the amount is deducted from the customer's bank account, the transaction is marked as 'PAYMENT_FAILED'. The deducted amount is automatically refunded by the payment gateway within 5-7 business days. Customers do not need to take any action. If the amount is not refunded after 7 business days, escalate to human support.
+
+2. Refund Status
+Refunds typically take 5-7 business days to reflect in the customer's original payment method. If a refund is marked as 'REFUND_PENDING', it means the request has been processed on our end and is awaiting confirmation from the bank. If the refund is 'REFUND_COMPLETED', the customer should contact their bank with the provided ARN (Acquirer Reference Number) if they cannot see the funds.
+
+3. Duplicate Payments
+If a customer is charged twice for a single order, they should report a duplicate payment. We will automatically void or refund the second transaction if the system detects a duplicate charge with the exact same amount and merchant within a 5-minute window. Otherwise, it must be escalated to the risk team.
+
+4. Settlement Issues
+For merchants, settlements are processed on a T+2 basis (Transaction day + 2 business days). If a transaction is completed but not settled, check the settlement status. If it's T+2 or later and the settlement is pending, it requires escalation to the merchant support team.
+
+5. Suspicious Transactions
+Any transaction marked with a high risk score (> 0.8) or flagged by the fraud detection system must be manually reviewed. Do not authorize automatic refunds for suspicious transactions. Escalate immediately to the trust and safety team.
